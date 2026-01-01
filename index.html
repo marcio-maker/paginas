@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morfismo 3D Pro - Black & White Edition</title>
+    <style>
+        /* ===== VARIÁVEIS DE CORES DINÂMICAS ===== */
+        :root {
+            --bg-principal: #000000;
+            --texto-principal: #ffffff;
+            --texto-secundario: rgba(255, 255, 255, 0.5);
+            --vidro-bg: rgba(255, 255, 255, 0.05);
+            --vidro-borda: rgba(255, 255, 255, 0.15);
+            --header-bg: rgba(0, 0, 0, 0.8);
+            --particula: rgba(255, 255, 255, 0.1);
+            --sombra-objeto: rgba(255, 255, 255, 0.05);
+            --velocidade-morph: 8s;
+        }
+
+        body.light-mode {
+            --bg-principal: #ffffff;
+            --texto-principal: #000000;
+            --texto-secundario: rgba(0, 0, 0, 0.5);
+            --vidro-bg: rgba(0, 0, 0, 0.05);
+            --vidro-borda: rgba(0, 0, 0, 0.1);
+            --header-bg: rgba(255, 255, 255, 0.8);
+            --particula: rgba(0, 0, 0, 0.1);
+            --sombra-objeto: rgba(0, 0, 0, 0.1);
+        }
+
+        /* ===== RESET E ESTRUTURA ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.5s ease, color 0.5s ease, border 0.5s ease; }
+        
+        html { scroll-behavior: smooth; scroll-snap-type: y mandatory; overflow-x: hidden; }
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-principal);
+            color: var(--texto-principal);
+        }
+
+        /* ===== HEADER FIXO ===== */
+        header {
+            position: fixed;
+            top: 0; width: 100%; height: 80px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; z-index: 1000;
+            background: var(--header-bg);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--vidro-borda);
+        }
+
+        .logo { font-weight: 800; letter-spacing: 4px; font-size: 0.9rem; }
+
+        .theme-toggle {
+            background: var(--texto-principal);
+            color: var(--bg-principal);
+            border: none; padding: 12px 24px; border-radius: 50px;
+            cursor: pointer; font-weight: 700; font-size: 0.7rem;
+            text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 4px 15px var(--sombra-objeto);
+        }
+
+        .theme-toggle:hover { transform: scale(1.05); }
+
+        /* ===== PARTÍCULAS DE FUNDO ===== */
+        .bg-efeitos {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background-image: radial-gradient(circle at 2px 2px, var(--particula) 1px, transparent 0);
+            background-size: 40px 40px;
+            animation: moverFundo 100s linear infinite;
+        }
+
+        @keyframes moverFundo { from { transform: translateY(0); } to { transform: translateY(-1000px); } }
+
+        /* ===== SEÇÕES ===== */
+        section {
+            height: 100vh; width: 100vw;
+            display: flex; justify-content: center; align-items: center;
+            position: relative; scroll-snap-align: start;
+            perspective: 1000px;
+        }
+
+        /* ===== OBJETO 3D UNIVERSAL ===== */
+        .container-objeto { position: relative; width: 300px; height: 300px; display: flex; justify-content: center; align-items: center; }
+
+        .objeto {
+            width: 100%; height: 100%;
+            background: var(--vidro-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--vidro-borda);
+            box-shadow: 0 25px 50px -12px var(--sombra-objeto);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: flutuar 6s ease-in-out infinite;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        @keyframes flutuar {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(3deg); }
+        }
+
+        /* Efeito Hover Geral nos Objetos */
+        .objeto:hover {
+            transform: scale(1.1) rotateY(15deg);
+            background: rgba(128, 128, 128, 0.1);
+            border-color: var(--texto-principal);
+        }
+
+        /* ===== ESTILOS ESPECÍFICOS (MORPHING) ===== */
+        #p1 .objeto { border-radius: 40px; }
+        
+        #p2 .objeto { border-radius: 50%; animation: flutuar 6s ease-in-out infinite, pulsar 4s infinite alternate; }
+        @keyframes pulsar { from { transform: scale(0.9); } to { transform: scale(1.05); } }
+
+        #p3 .objeto { transform: rotate(45deg); border-radius: 15px; }
+        #p3 .objeto:hover { transform: rotate(225deg) scale(1.1); }
+
+        #p4 .objeto { width: 400px; height: 150px; border-radius: 100px; }
+        #p4 .objeto:hover { height: 400px; width: 150px; }
+
+        #p5 .objeto { 
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            animation: morphing var(--velocidade-morph) infinite alternate ease-in-out, flutuar 5s infinite;
+        }
+        @keyframes morphing {
+            0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+            100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        }
+
+        #p6 .objeto { border-radius: 0; border-width: 5px; box-shadow: 50px 50px 0 var(--vidro-borda); }
+        #p6 .objeto:hover { box-shadow: -20px -20px 0 var(--texto-principal); }
+
+        #p7 .objeto { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); border-radius: 0; }
+        
+        #p8 .objeto { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border-radius: 0; }
+
+        /* ===== ELEMENTOS DE TEXTO ===== */
+        .info {
+            position: absolute; bottom: 50px; left: 50px;
+            opacity: 0.6;
+        }
+        .info h2 { font-size: 0.7rem; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 5px; }
+        .info p { font-size: 0.6rem; letter-spacing: 2px; }
+
+        /* ===== NAVEGAÇÃO LATERAL ===== */
+        .nav-vertical {
+            position: fixed; right: 40px; top: 50%; transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 20px; z-index: 1000;
+        }
+        .nav-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            border: 1px solid var(--texto-principal);
+            transition: 0.4s;
+        }
+        .nav-dot:hover, .nav-dot.active { background: var(--texto-principal); transform: scale(1.8); }
+
+        /* ===== RESPONSIVIDADE ===== */
+        @media (max-width: 768px) {
+            .container-objeto { width: 220px; height: 220px; }
+            #p4 .objeto { width: 280px; height: 100px; }
+            .info { left: 20px; bottom: 30px; }
+            header { padding: 0 20px; }
+            .nav-vertical { right: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-efeitos"></div>
+
+    <header>
+        <div class="logo">DESIGN MONOCROMÁTICO</div>
+        <button class="theme-toggle" id="themeBtn">Trocar Modo</button>
+    </header>
+
+    <nav class="nav-vertical">
+        <a href="#p1" class="nav-dot"></a>
+        <a href="#p2" class="nav-dot"></a>
+        <a href="#p3" class="nav-dot"></a>
+        <a href="#p4" class="nav-dot"></a>
+        <a href="#p5" class="nav-dot"></a>
+        <a href="#p6" class="nav-dot"></a>
+        <a href="#p7" class="nav-dot"></a>
+        <a href="#p8" class="nav-dot"></a>
+    </nav>
+
+    <section id="p1">
+        <div class="container-objeto"><div class="objeto"></div></div>
+        <div class="info"><h2>Cubo Suave</h2><p>PÁGINA 01</p></div>
+    </section>
+
+    <section id="p2">
+        <div class="container-objeto"><div class="objeto"></div></div>
+        <div class="info"><h2>Esfera Orgânica</h2><p>PÁGINA 02</p></div>
+    </section>
+
+    <section id="p3">
+        <div class="container-objeto"><div class="objeto"></div></div>
+        <div class="info"><h2>Diamante Giro</h2><p>PÁGINA 03</p></div>
+    </section>
+
+    <section id="p4">
+        <div class="container-objeto"><div class="objeto"></div></div>
+        <div class="info"><h2>Cápsula Flex</h2><p>PÁGINA 04</p></div>
+    </section>
+
+    <section id="p5">
+        <div class="container-objeto"><div class="objeto"></div></div>
+        <div class="info"><h2>Morfismo Líquido</h2><p>PÁGINA 05</p></div>
+    </section>
+
+    <section id="p6">
+        <div class="container-objeto"><div class="objeto"></div></div>
+        <div class="info"><h2>Sombra Rígida</h2><p>PÁGINA 06</p></div>
+    </section>
+
+    <section id="p7">
+        <div class="container-objeto"><div class="objeto"></div></div>
+        <div class="info"><h2>Vetor Angular</h2><p>PÁGINA 07</p></div>
+    </section>
+
+    <section id="p8">
+        <div class="container-objeto"><div class="objeto"></div></div>
+        <div class="info"><h2>Pirâmide Flat</h2><p>PÁGINA 08</p></div>
+    </section>
+
+    <script>
+        // Alternância de Tema
+        const themeBtn = document.getElementById('themeBtn');
+        themeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            themeBtn.textContent = document.body.classList.contains('light-mode') ? 'Modo Escuro' : 'Modo Claro';
+        });
+
+        // Marcador de navegação ativa
+        const dots = document.querySelectorAll('.nav-dot');
+        const sections = document.querySelectorAll('section');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            dots.forEach(dot => {
+                dot.classList.remove('active');
+                if (dot.getAttribute('href').includes(current)) {
+                    dot.classList.add('active');
+                }
+            });
+        });
+
+        // Garantir hash inicial
+        if (!window.location.hash) window.location.hash = '#p1';
+    </script>
+</body>
+</html>
